@@ -1,0 +1,44 @@
+services:
+
+  service-registry:
+    build: ./service-registry
+    ports:
+      - "3000:3000"
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/registry/services/product-service"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  product-service:
+    build: ./product-service
+    depends_on:
+      - service-registry
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  pricing-service:
+    build: ./pricing-service
+    depends_on:
+      - service-registry
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4002/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "4000:4000"
+    depends_on:
+      - service-registry
+      - product-service
+      - pricing-service
+    restart: always
